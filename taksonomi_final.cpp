@@ -155,7 +155,7 @@ void buatDataAwal() {
 }
 
 // =====================================================
-// 4. TAMPILAN TREE DAN DFS PREORDER (Nadya)
+// 4. TAMPILAN TREE DAN DFS PREORDER 
 // =====================================================
 void tampilTree(Node* node, int level = 0) {
     if (!node) return;
@@ -373,7 +373,7 @@ void menuTambah() {
 }
 
 // =====================================================
-// 9. HAPUS TAKSON BESERTA SELURUH SUBTREE (nadya)
+// 9. HAPUS TAKSON BESERTA SELURUH SUBTREE 
 // =====================================================
 void hapusSubtree(Node* node) {
     if (!node) return;
@@ -456,115 +456,6 @@ void menuSimpan() {
     else cout << "Data berhasil disimpan ke data_taksonomi.txt.\n";
 }
 
-bool muatTreeDariFile(const string& namaFile, Node*& hasilRoot, string& pesan) {
-    ifstream file(namaFile.c_str());
-    if (!file.is_open()) {
-        pesan = "File tidak ditemukan atau tidak dapat dibuka.";
-        return false;
-    }
-
-    Node* calonRoot = NULL;
-    Node* jalur[MAX_NODE + 1] = {NULL};
-    string baris;
-    int jumlah = 0, nomorBaris = 0;
-    bool valid = true;
-
-    while (getline(file, baris)) {
-        ++nomorBaris;
-        if (trim(baris).empty()) continue;
-        size_t p1 = baris.find('|');
-        size_t p2 = (p1 == string::npos) ? string::npos : baris.find('|', p1 + 1);
-        if (p1 == string::npos || p2 == string::npos) {
-            pesan = "Format file salah pada baris " + to_string(nomorBaris) + ".";
-            valid = false; break;
-        }
-
-        int depth;
-        try {
-            string teksDepth = trim(baris.substr(0, p1));
-            size_t pos = 0;
-            depth = stoi(teksDepth, &pos);
-            if (pos != teksDepth.size()) {
-            	 throw invalid_argument("depth");
-            }
-        } catch (...) {
-            pesan = "Kedalaman tidak valid pada baris " + to_string(nomorBaris) + ".";
-            valid = false; break;
-        }
-
-        string tingkat = trim(baris.substr(p1 + 1, p2 - p1 - 1));
-        string nama = trim(baris.substr(p2 + 1));
-        int idx = indeksTingkat(tingkat);
-
-        if (depth < 0 || depth > 6 || nama.empty() || idx < 0) {
-            pesan = "Data tingkat/nama tidak valid pada baris " + to_string(nomorBaris) + ".";
-            valid = false; break;
-        }
-        if (++jumlah > MAX_NODE) {
-            pesan = "Jumlah node dalam file melebihi batas maksimal 15.";
-            valid = false; break;
-        }
-        if (cariNode(calonRoot, nama)) {
-            pesan = "Nama node ganda dalam file: " + nama;
-            valid = false; break;
-        }
-
-        Node* baru = buatNode(nama, tingkat);
-        if (depth == 0) {
-            if (calonRoot || idx != 0) {
-                delete baru;
-                pesan = "File harus memiliki tepat satu root Kingdom.";
-                valid = false; break;
-            }
-            calonRoot = baru;
-            jalur[0] = baru;
-        } else {
-            if (!calonRoot || depth > jumlah - 1 || !jalur[depth - 1]) {
-                delete baru;
-                pesan = "Urutan hierarki file tidak valid pada baris " + to_string(nomorBaris) + ".";
-                valid = false; break;
-            }
-            Node* parent = jalur[depth - 1];
-            if (indeksTingkat(parent->tingkat) != idx - 1) {
-                delete baru;
-                pesan = "Tingkat induk-anak tidak sesuai pada baris " + to_string(nomorBaris) + ".";
-                valid = false; break;
-            }
-            tambahAnak(parent, baru);
-            jalur[depth] = baru;
-            for (int k = depth + 1; k <= MAX_NODE; ++k) jalur[k] = NULL;
-        }
-    }
-    file.close();
-
-    if (!valid || !calonRoot) {
-        hapusSemua(calonRoot);
-        if (valid) pesan = "File kosong.";
-        return false;
-    }
-    hasilRoot = calonRoot;
-    pesan = "Data berhasil dimuat.";
-    return true;
-}
-
-void menuMuat() {
-    string namaFile;
-    cout << "Nama file (default data_taksonomi.txt): ";
-    getline(cin, namaFile);
-    namaFile = trim(namaFile);
-    if (namaFile.empty()) namaFile = "data_taksonomi.txt";
-
-    Node* dataBaru = NULL;
-    string pesan;
-    if (!muatTreeDariFile(namaFile, dataBaru, pesan)) {
-        cout << "Gagal memuat: " << pesan << '\n';
-        return;
-    }
-    hapusSemua(root);
-    root = dataBaru;
-    cout << pesan << '\n';
-}
-
 // =====================================================
 // 12. MENU UTAMA
 // =====================================================
@@ -585,8 +476,7 @@ int main() {
         cout << "7. Tampilkan spesies di bawah klasifikasi\n";
         cout << "8. Statistik tree\n";
         cout << "9. Simpan data ke TXT\n";
-        cout << "10. Muat data dari TXT\n";
-        cout << "11. Keluar\n";
+        cout << "10. Keluar\n";
         cout << "============================================\n";
         cout << "Pilih menu: ";
 
@@ -617,11 +507,10 @@ int main() {
             case 7: menuSpesies(); break;
             case 8: menuStatistik(); break;
             case 9: menuSimpan(); break;
-            case 10: menuMuat(); break;
-            case 11: cout << "Terima kasih! Program selesai.\n"; break;
+            case 10: cout << "Terima kasih! Program selesai.\n"; break;
             default: cout << "Pilihan tidak tersedia.\n";
         }
-    } while (pilihan != 11);
+    } while (pilihan != 10);
 
     hapusSemua(root);
     root = NULL;
